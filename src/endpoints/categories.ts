@@ -9,31 +9,43 @@ import {
 import type {Category, SubCategory} from '../types/index.js'
 
 export async function getTopCategories(): Promise<Record<string, Category>> {
-	const html = await getSite(baseUrl)
+	const url = `${baseUrl}?deals=1`
+	const html = await getSite(url)
 	const $ = loadCheerio(html)
+
+	const debug = process.env.DEBUG === 'true'
+	if (debug) {
+		console.log('HTML length:', html.length)
+		console.log('Page title:', $('title').text())
+		const navItems = $('[class*="nav"] a')
+		console.log('Nav links:', navItems.length)
+		navItems.each((_, el) => {
+			const href = $(el).attr('href')
+			if (href) console.log('  Link:', href, $(el).text().slice(0, 30))
+		})
+	}
 
 	const categories: Record<string, Category> = {}
 
-	$('.mkat > a').each((_, elem) => {
+	$('[class*="nav"] a[href*="?m="]').each((_, elem) => {
 		const $elem = $(elem)
 		const href = $elem.attr('href')
-		const servicesParam = href ? getParam(href, 'services') : null
+		const name = $elem.text().trim()
 
-		if (servicesParam === null) {
-			const name = parseText($elem.attr('title') || '')
-			const srcset = $elem.find('picture > source').attr('srcset')
-			let img = ''
-			if (srcset) {
-				const parts = srcset.split(' ')
-				if (parts.length >= 2) {
-					img = new URL('https:' + parts[2]).toString()
+		if (href && name) {
+			const fullUrl = href.startsWith('http')
+				? href
+				: new URL(href, baseUrl).href
+			const param = getParam(fullUrl, 'm')
+			if (param) {
+				const key = parseText(name)
+				if (!categories[key]) {
+					categories[key] = {
+						name: key,
+						param,
+						img: '',
+					}
 				}
-			}
-
-			categories[name] = {
-				name,
-				param: href ? getParam(href, 'm') : null,
-				img,
 			}
 		}
 	})

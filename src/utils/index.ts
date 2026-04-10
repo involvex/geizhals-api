@@ -1,6 +1,31 @@
+import puppeteer, {Browser, Page} from 'puppeteer'
 import {BASE_URL} from '../types/index.js'
 import * as cheerio from 'cheerio'
 import axios from 'axios'
+
+let browser: Browser | null = null
+
+async function getBrowser(): Promise<Browser> {
+	if (!browser) {
+		browser = await puppeteer.launch({
+			headless: true,
+			args: [
+				'--no-sandbox',
+				'--disable-setuid-sandbox',
+				'--disable-dev-shm-usage',
+				'--disable-blink-features=AutomationControlled',
+			],
+		})
+	}
+	return browser
+}
+
+export async function closeBrowser(): Promise<void> {
+	if (browser) {
+		await browser.close()
+		browser = null
+	}
+}
 
 export function getParam(url: string | URL, param: string): string | null {
 	const urlObj = typeof url === 'string' ? new URL(url) : url
@@ -8,29 +33,85 @@ export function getParam(url: string | URL, param: string): string | null {
 }
 
 export async function getSite(url: string): Promise<string> {
-	const response = await axios.get(url, {
-		headers: {
-			'User-Agent':
-				'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-		},
+	try {
+		const response = await axios.get(url, {
+			headers: {
+				'User-Agent':
+					'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+				Accept:
+					'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+				'Accept-Language': 'en-US,en;q=0.9,de;q=0.8',
+				'Accept-Encoding': 'gzip, deflate, br',
+				DNT: '1',
+				Connection: 'keep-alive',
+				'Upgrade-Insecure-Requests': '1',
+				'Sec-Fetch-Dest': 'document',
+				'Sec-Fetch-Mode': 'navigate',
+				'Sec-Fetch-Site': 'none',
+				'Sec-Fetch-User': '?1',
+				'Cache-Control': 'max-age=0',
+			},
+			validateStatus: status => status < 500,
+		})
+		return response.data
+	} catch (error) {
+		if (axios.isAxiosError(error)) {
+			if (
+				error.response?.status === 403 ||
+				error.response?.status === 503 ||
+				error.response?.status === 404
+			) {
+				const html = error.response.data as string
+				if (
+					html.includes('cf-chl') ||
+					html.includes('challenge') ||
+					html.includes('Sichere Verbindung') ||
+					html.includes('Cloudflare')
+				) {
+					console.warn(
+						'Cloudflare protection detected, falling back to Puppeteer...',
+					)
+					return getSiteWithPuppeteer(url)
+				}
+			}
+			throw new Error(
+				`Request failed: ${error.response?.status} ${error.response?.statusText}`,
+			)
+		}
+		throw error
+	}
+}
+
+async function getSiteWithPuppeteer(url: string): Promise<string> {
+	const browser = await getBrowser()
+	const page = await browser.newPage()
+	await page.setUserAgent(
+		'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+	)
+	await page.setExtraHTTPHeaders({
+		'Accept-Language': 'en-US,en;q=0.9,de;q=0.8',
 	})
-	return response.data
+	await page.goto(url, {waitUntil: 'networkidle0', timeout: 30000})
+	const content = await page.content()
+	await page.close()
+	return content
 }
 
 export function parseText(text: string): string {
-	return text.toLowerCase().trim().replaceAll(' ', '-').replaceAll('/', '')
+	return (text || '')
+		.toLowerCase()
+		.trim()
+		.replaceAll(' ', '-')
+		.replaceAll('/', '')
 }
 
 export function parsePrice(price: string): number {
-	const clean = price.trim().replace(',', '.').split(' ')
-	if (clean.length >= 2) {
-		const value = parseFloat(
-			clean[0]?.replace(/[^\d.,]/g, '').replace(',', '.') ?? '0',
-		)
-		const multiplier = clean[1] === '€' ? 1 : 1000
-		return value * multiplier
-	}
-	return parseFloat(price.replace(/[^\d.,]/g, '').replace(',', '.')) || 0
+	const cleaned = (price || '')
+		.trim()
+		.replace(/[^\d,]/g, '')
+		.replace(',', '.')
+	const value = parseFloat(cleaned)
+	return isNaN(value) ? 0 : value
 }
 
 export function formatPrice(price: number): string {

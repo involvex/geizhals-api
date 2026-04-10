@@ -108,7 +108,7 @@ export const BASE_URL = 'https://geizhals.de/'
 export const CATEGORIES = {
 	subCat: 'm',
 	final: 'o',
-	page: 'cat',
+	page: 'm',
 } as const
 export const IDENTIFIERS = {
 	filter: 'xf',
