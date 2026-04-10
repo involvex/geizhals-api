@@ -8,3 +8,6 @@ legacy/
 *.log
 *.env
 endpoints/*.json
+
+dist
+dist/*

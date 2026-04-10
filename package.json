@@ -12,8 +12,11 @@
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
 	"scripts": {
+		"prebuild": "bun run format && bun run lint:fix && bun run typecheck",
 		"build": "tsc -p tsconfig.lib.json",
 		"format": "prettier . --write",
+		"lint": "eslint .",
+		"lint:fix": "eslint . --fix",
 		"start": "bun run src/cli/index.ts",
 		"typecheck": "tsc --noEmit",
 		"typecheck:lib": "tsc -p tsconfig.lib.json"
@@ -29,9 +32,18 @@
 		"webview-bun": "^2.4.0"
 	},
 	"devDependencies": {
+		"@eslint/js": "^10.0.1",
 		"@involvex/prettier-config": "latest",
+		"@typescript-eslint/eslint-plugin": "^8.58.1",
+		"@typescript-eslint/parser": "^8.58.1",
 		"bun-types": "latest",
+		"eslint": "^10.2.0",
+		"eslint-plugin-jsx-a11y": "^6.10.2",
+		"eslint-plugin-react": "^7.37.5",
+		"eslint-plugin-react-hooks": "^7.0.1",
+		"globals": "^17.4.0",
 		"prettier": "latest",
-		"typescript": "^6.0.2"
+		"typescript": "^6.0.2",
+		"typescript-eslint": "^8.58.1"
 	}
 }
