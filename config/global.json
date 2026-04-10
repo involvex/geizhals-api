@@ -1,52 +1,52 @@
 {
-    "identifier": {
-        "filter": "xf",
-        "country": "hloc",
-        "minPrice": "bpmin",
-        "maxPrice": "bqmax",
-        "shipping": "t",
-        "availability": "v",
-        "search": "asuch",
-        "includeDescription": "asd",
-        "localOffers": "plz",
-        "radius": "dist" 
-    },
-    "requiredValues": {
-        "country": {
-            "param": "togglecountry",
-            "val": "set"
-        }
-    },
-    "categories": {
-			"subCat": "m",
-			"final": "o",
-            "page": "cat"
-    },
-    "values": {
-        "country": {
-            "ger": "de",
-            "pl": "pl",
-            "uk": "uk",
-            "at": "at"
-        },
-        "availability": {
-            "inStock": "l",
-            "shortTerm": "k"
-        },
-        "category": {
-            "identifier": "cat",
-            "amd": "cpuamdam4",
-            "intel": "cpu1151",
-            "hpc-processors": "cpucoproz"
-        },
-        "shipping": {
-            "priceIncludeShipping": "v",
-            "pickup": "a"
-        },
-        "includeDescription": {
-            "true": "on",
-            "false": ""
-        }
-    },
-    "baseurl": "https://geizhals.de/"
+	"identifier": {
+		"filter": "xf",
+		"country": "hloc",
+		"minPrice": "bpmin",
+		"maxPrice": "bqmax",
+		"shipping": "t",
+		"availability": "v",
+		"search": "asuch",
+		"includeDescription": "asd",
+		"localOffers": "plz",
+		"radius": "dist"
+	},
+	"requiredValues": {
+		"country": {
+			"param": "togglecountry",
+			"val": "set"
+		}
+	},
+	"categories": {
+		"subCat": "m",
+		"final": "o",
+		"page": "cat"
+	},
+	"values": {
+		"country": {
+			"ger": "de",
+			"pl": "pl",
+			"uk": "uk",
+			"at": "at"
+		},
+		"availability": {
+			"inStock": "l",
+			"shortTerm": "k"
+		},
+		"category": {
+			"identifier": "cat",
+			"amd": "cpuamdam4",
+			"intel": "cpu1151",
+			"hpc-processors": "cpucoproz"
+		},
+		"shipping": {
+			"priceIncludeShipping": "v",
+			"pickup": "a"
+		},
+		"includeDescription": {
+			"true": "on",
+			"false": ""
+		}
+	},
+	"baseurl": "https://geizhals.de/"
 }
